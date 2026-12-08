@@ -2,183 +2,202 @@
 
 ## Overview
 
-Smart Health Tracker is a full-stack MERN application designed to help users monitor and manage their daily health metrics through an intuitive dashboard. The platform enables users to record vital health information, analyze weekly trends, generate health reports, and maintain a personalized health profile.
+Smart Health Tracker is a full-stack MERN application designed to help users monitor and manage their daily health metrics through an interactive dashboard. It allows users to record vital health information, track daily activities, analyze weekly trends, and generate downloadable health reports.
 
-The application provides a centralized health monitoring system with secure user authentication, interactive visualizations, and automated report generation to help users better understand their health patterns.
-
----
+The application provides a centralized platform for tracking health-related information and understanding personal health patterns through data visualization and summaries.
 
 ## Features
 
-### User Authentication
+### 1. User Authentication
+- User Registration and Login
+- Password Hashing using bcryptjs
+- Password Validation
+- Basic Client-Side Session Handling
 
-* User Registration and Login
-* Secure user-specific data management
-* Session-based authentication
-* Profile management
+### 2. Health Monitoring
+- Heart Rate Tracking
+- Oxygen Level Monitoring
+- Body Temperature Tracking
+- Respiratory Rate Monitoring
+- Daily Health Data Recording
 
-### Health Monitoring
+### 3. Sleep Analysis
+- Sleep Hours Tracking
+- Dream Quality Monitoring
+- Morning Freshness Assessment
+- Late-Night Meal Tracking
+- Screen-Free Time Recording
 
-* Heart Rate Tracking
-* Oxygen Level Monitoring
-* Body Temperature Tracking
-* Respiratory Rate Monitoring
-* Daily Health Data Recording
+### 4. Activity Tracking
+- Daily Step Count Monitoring
+- Calories Burned Tracking
+- Walking Mood Analysis
+- Terrain Type Selection
+- Footwear Tracking
 
-### Sleep Analysis
+### 5. Stress Management
+- Mood Tracking
+- Energy Level Monitoring
+- Workload Trigger Analysis
+- Physical Activity Assessment
 
-* Sleep Hours Tracking
-* Dream Quality Monitoring
-* Morning Freshness Assessment
-* Late-Night Meal Tracking
-* Screen-Free Time Recording
+### 6. Analytics and Visualization
+- Interactive Health Dashboard
+- Weekly Health Summaries
+- Health Trend Charts
+- Visual Representation of Recorded Data
+- Health Risk Level Indicators
 
-### Activity Tracking
+### 7. Report Generation
+- Downloadable Health Reports
+- PDF Report Generation
+- Weekly Health Summary Reports
 
-* Daily Step Count Monitoring
-* Calories Burned Tracking
-* Walking Mood Analysis
-* Terrain Type Selection
-* Footwear Tracking
-
-### Stress Management
-
-* Mood Tracking
-* Energy Level Monitoring
-* Workload Trigger Analysis
-* Physical Activity Assessment
-
-### Analytics & Visualization
-
-* Interactive Health Dashboard
-* Weekly Health Summaries
-* Trend Analysis Charts
-* Real-Time Data Visualization
-* Personalized Health Insights
-
-### Report Generation
-
-* Downloadable Health Reports
-* PDF Report Generation
-* Weekly Health Summary Reports
-
----
+### 8. Profile Management
+- User Profile Information
+- User-Linked Health Records
 
 ## Tech Stack
 
 ### Frontend
-
-* React.js
-* JavaScript
-* HTML5
-* CSS3
+- React.js
+- JavaScript
+- HTML5
+- CSS3
 
 ### Backend
-* Node.js
-* Express.js
+- Node.js
+- Express.js
+- RESTful APIs
+- bcryptjs for Password Hashing
 
 ### Database
-* MongoDB
+- MongoDB
+- Mongoose
 
-### APIs
-* RESTful APIs
+### Data Visualization and Reporting
+- Chart Libraries
+- jsPDF for PDF Report Generation
 
 ## Project Structure
 
-Smart-Health-Tracker
+```text
+Smart-Health-Tracker/
 │
-├── frontend
-│   ├── public
-│   ├── src
-│   │   ├── components
-│   │   ├── App.js
-│   │   └── index.js
-│   ├── package.json
-│   └── package-lock.json
-│
-├── backend
-│   ├── models
-│   ├── routes
-│   ├── controllers
+├── Backend/
+│   ├── models/
+│   ├── routes/
 │   ├── server.js
 │   ├── package.json
 │   └── package-lock.json
 │
+├── Frontend/
+│   ├── public/
+│   ├── src/
+│   ├── package.json
+│   └── package-lock.json
+│
+├── Database/
+│   └── init.js
+│
+├── Project-images/
+│
 └── README.md
-
-
-### Frontend Setup
-
-```bash
-cd frontend
-npm install
-npm start
 ```
 
-Frontend will run on:
+## Installation and Setup
 
-```text
-http://localhost:3000
-```
+### Prerequisites
+- Node.js and npm
+- MongoDB installed and running locally
+- Git
 
-### Backend Setup
+### 1. Clone the Repository
 
 ```bash
-cd backend
+git clone https://github.com/Tanishka666/MERN-Project---Smart-Health-Tracker.git
+cd MERN-Project---Smart-Health-Tracker
+```
+
+### 2. Backend Setup
+
+```bash
+cd Backend
 npm install
 node server.js
 ```
 
-Backend will run on:
+The backend server runs at:
 
 ```text
 http://localhost:5000
 ```
 
-### MongoDB
+### 3. Frontend Setup
 
-Ensure MongoDB is installed and running locally before starting the backend server.
+Open another terminal:
 
----
+```bash
+cd Frontend
+npm install
+npm start
+```
+
+The frontend runs at:
+
+```text
+http://localhost:3000
+```
+
+### 4. MongoDB Setup
+
+Ensure MongoDB is installed and running locally.
+
+The backend connects to the MongoDB database:
+
+```text
+mongodb://127.0.0.1:27017/healthdb
+```
 
 ## Application Workflow
 
-1. User creates an account or logs in.
-2. User enters daily health information.
-3. Health metrics are stored securely in MongoDB.
-4. Dashboard visualizes user data through charts and summaries.
-5. Weekly analytics provide health insights.
-6. Users can download health reports for record keeping.
-
----
+1. Users register or log in to the application.
+2. Passwords are hashed before being stored in MongoDB.
+3. Users enter their daily health information.
+4. Health records are stored in MongoDB.
+5. The dashboard displays recorded health metrics and visualizations.
+6. Weekly analytics help users understand trends in their recorded data.
+7. Users can generate and download PDF health reports.
 
 ## Key Highlights
 
-* Full-Stack MERN Application
-* Secure Authentication System
-* Personalized Health Tracking
-* Weekly Analytics Dashboard
-* Interactive Data Visualization
-* PDF Report Generation
-* Responsive User Interface
-* RESTful API Architecture
-
----
+- Full-Stack MERN Application
+- Password Hashing using bcryptjs
+- Health Monitoring Dashboard
+- Daily Health and Activity Tracking
+- Sleep and Stress Tracking
+- Weekly Analytics and Visualizations
+- PDF Report Generation
+- RESTful API Architecture
+- Responsive User Interface
 
 ## Future Enhancements
 
-* Email Notifications
-* Password Recovery
-* Health Prediction Models
-* Mobile Application Support
-* Cloud Deployment
-* Advanced Analytics
+- JWT-Based Authentication and Authorization
+- Email Notifications
+- Password Recovery
+- Health Prediction Models
+- Mobile Application Support
+- Cloud Deployment
+- Advanced Health Analytics
 
----
+## Disclaimer
+
+Smart Health Tracker is a personal health tracking application intended for recording and visualizing health-related information. It is not a substitute for professional medical advice, diagnosis, or treatment.
 
 ## Author
 
 **Tanishka Gandhi**
 
-* Third Year B.Tech Student
-* Data Science & Full Stack Development Enthusiast
+Third Year B.Tech Student  
+Interested in Data Science and Full-Stack Development
