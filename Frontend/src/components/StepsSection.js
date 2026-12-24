@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 
@@ -78,6 +79,13 @@ function StepsSection({ setRefreshWeekly, setActivePage }) {
     }
 
     try {
+      const token = localStorage.getItem("token");
+
+      if (!token) {
+        alert("Please log in again");
+        return;
+      }
+
       const newEntry = {
         day: new Date().toLocaleDateString("en-US", { weekday: "short" }),
         stepCount: Number(steps),
@@ -87,24 +95,32 @@ function StepsSection({ setRefreshWeekly, setActivePage }) {
         footwear,
       };
 
-      await axios.post("http://localhost:5000/api/vitals/save-steps", {
-  userId,
-  stepCount: newEntry.stepCount,
-  calories: newEntry.calories,
-  mood,
-  terrain,
-  footwear,
-});
+      await axios.post(
+        "http://localhost:5000/api/vitals/save-steps",
+        {
+          userId,
+          stepCount: newEntry.stepCount,
+          calories: newEntry.calories,
+          mood,
+          terrain,
+          footwear,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
+      );
 
-     const existing =
-  JSON.parse(localStorage.getItem(`stepsData_${userId}`)) || [];
+      const existing =
+        JSON.parse(localStorage.getItem(`stepsData_${userId}`)) || [];
 
-existing.push(newEntry);
+      existing.push(newEntry);
 
-localStorage.setItem(
-  `stepsData_${userId}`,
-  JSON.stringify(existing)
-);
+      localStorage.setItem(
+        `stepsData_${userId}`,
+        JSON.stringify(existing)
+      );
 
       if (setRefreshWeekly) {
         setRefreshWeekly((prev) => prev + 1);
@@ -141,77 +157,77 @@ localStorage.setItem(
 
         {/* 🔵 CIRCULAR PROGRESS */}
         {steps !== "" && (
-  <div style={{ marginTop: "15px", textAlign: "center" }}>
-    <div style={{
-      width: "120px",
-      height: "120px",
-      margin: "auto",
-      borderRadius: "50%",
-      background: `conic-gradient(
-        #3b82f6 ${(Math.min(steps, 10000) / 10000) * 360}deg,
-        #e5e7eb 0deg
-      )`,
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center"
-    }}>
-      <div style={{
-        width: "85px",
-        height: "85px",
-        background: document.body.classList.contains("dark")
-          ? "#1e293b"
-          : "white",
-        borderRadius: "50%",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        flexDirection: "column",
-        fontSize: "12px",
-        fontWeight: "600",
-        color: document.body.classList.contains("dark")
-          ? "#ffffff"
-          : "#000000"
-      }}>
-        <span>🚶</span>
-        <span>{steps}</span>
-      </div>
-    </div>
+          <div style={{ marginTop: "15px", textAlign: "center" }}>
+            <div style={{
+              width: "120px",
+              height: "120px",
+              margin: "auto",
+              borderRadius: "50%",
+              background: `conic-gradient(
+                #3b82f6 ${(Math.min(steps, 10000) / 10000) * 360}deg,
+                #e5e7eb 0deg
+              )`,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center"
+            }}>
+              <div style={{
+                width: "85px",
+                height: "85px",
+                background: document.body.classList.contains("dark")
+                  ? "#1e293b"
+                  : "white",
+                borderRadius: "50%",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flexDirection: "column",
+                fontSize: "12px",
+                fontWeight: "600",
+                color: document.body.classList.contains("dark")
+                  ? "#ffffff"
+                  : "#000000"
+              }}>
+                <span>🚶</span>
+                <span>{steps}</span>
+              </div>
+            </div>
 
-    <p style={{ marginTop: "8px", fontWeight: "600" }}>
-      {steps < 3000 && "🔴 Low Activity"}
-      {steps >= 3000 && steps < 7000 && "🟡 Moderate"}
-      {steps >= 7000 && "🟢 Great Job!"}
-    </p>
+            <p style={{ marginTop: "8px", fontWeight: "600" }}>
+              {steps < 3000 && "🔴 Low Activity"}
+              {steps >= 3000 && steps < 7000 && "🟡 Moderate"}
+              {steps >= 7000 && "🟢 Great Job!"}
+            </p>
 
-    <p style={{ fontSize: "12px", color: "gray" }}>
-      Goal: 10,000 steps
-    </p>
-  </div>
-)}
+            <p style={{ fontSize: "12px", color: "gray" }}>
+              Goal: 10,000 steps
+            </p>
+          </div>
+        )}
 
         {/* 🔥 Calories */}
-<label>🔥 Calories Burned</label>
-<input
-  type="number"
-  value={calories}
-  onChange={(e) => setCalories(Number(e.target.value))}
-/>
+        <label>🔥 Calories Burned</label>
+        <input
+          type="number"
+          value={calories}
+          onChange={(e) => setCalories(Number(e.target.value))}
+        />
 
-{calories !== "" && (
-  <div style={{
-    marginTop: "8px",
-    height: "8px",
-    background: "#e5e7eb",
-    borderRadius: "6px"
-  }}>
-    <div style={{
-      width: `${Math.min(calories, 500) / 500 * 100}%`,
-      height: "8px",
-      background: "#f97316",
-      borderRadius: "6px"
-    }}></div>
-  </div>
-)}
+        {calories !== "" && (
+          <div style={{
+            marginTop: "8px",
+            height: "8px",
+            background: "#e5e7eb",
+            borderRadius: "6px"
+          }}>
+            <div style={{
+              width: `${Math.min(calories, 500) / 500 * 100}%`,
+              height: "8px",
+              background: "#f97316",
+              borderRadius: "6px"
+            }}></div>
+          </div>
+        )}
 
         {/* 😊 Mood */}
         <label>😊 Walking Mood</label>

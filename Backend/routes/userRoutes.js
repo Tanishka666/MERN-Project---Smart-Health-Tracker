@@ -1,14 +1,16 @@
+
 import express from "express";
 import Profile from "../models/Profile.js";
+import authMiddleware from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
 /* =======================================================
-   GET USER PROFILE (BY USER ID)
+   GET LOGGED-IN USER PROFILE
 ======================================================= */
-router.get("/:userId", async (req, res) => {
+router.get("/", authMiddleware, async (req, res) => {
   try {
-    const { userId } = req.params;
+    const userId = req.userId;
 
     console.log("Fetching profile for:", userId);
 
@@ -22,15 +24,12 @@ router.get("/:userId", async (req, res) => {
 });
 
 /* =======================================================
-   SAVE / UPDATE USER PROFILE
+   SAVE / UPDATE LOGGED-IN USER PROFILE
 ======================================================= */
-router.post("/", async (req, res) => {
+router.post("/", authMiddleware, async (req, res) => {
   try {
-    const { name, age, weight, height, userId } = req.body;
-
-    if (!userId) {
-      return res.status(400).json({ error: "userId is required" });
-    }
+    const { name, age, weight, height } = req.body;
+    const userId = req.userId;
 
     // BMI calculation
     const heightM = height / 100;
@@ -41,7 +40,6 @@ router.post("/", async (req, res) => {
     else if (bmi >= 25 && bmi < 30) healthCategory = "Overweight";
     else if (bmi >= 30) healthCategory = "Obese";
 
-    // 🔥 USE PROFILE MODEL (NOT USER)
     let profile = await Profile.findOne({ userId });
 
     if (profile) {

@@ -28,6 +28,12 @@ function ChartsSection({ setRefreshWeekly, setActivePage }) {
 
     try {
       const sessionId = localStorage.getItem("sessionId");
+      const token = localStorage.getItem("token");
+
+if (!token) {
+  alert("Please log in again");
+  return;
+}
 
       const newEntry = {
         day: new Date().toLocaleDateString("en-US", { weekday: "short" }),
@@ -38,14 +44,22 @@ function ChartsSection({ setRefreshWeekly, setActivePage }) {
       };
 
       // ✅ SAVE TO BACKEND
-      await axios.post("http://localhost:5000/api/vitals/save", {
-  userId,
-  sessionId,
-  heartRate: Number(heart),
-  oxygen: Number(oxy),
-  temperature: Number(temp),
-  respRate: Number(resp)
-});
+      await axios.post(
+  "http://localhost:5000/api/vitals/save",
+  {
+    userId,
+    sessionId,
+    heartRate: Number(heart),
+    oxygen: Number(oxy),
+    temperature: Number(temp),
+    respRate: Number(resp)
+  },
+  {
+    headers: {
+      Authorization: `Bearer ${token}`
+    }
+  }
+);
 
       // ✅ ALSO SAVE TO LOCALSTORAGE (🔥 FIX)
       const existing =

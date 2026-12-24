@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 
@@ -6,14 +7,19 @@ function SummarySection({ refreshWeekly }) {
 
   useEffect(() => {
     const userId = localStorage.getItem("userId");
+    const token = localStorage.getItem("token");
 
-    if (!userId) {
+    if (!userId || !token) {
       setWeeklyData([]);
       return;
     }
 
     axios
-      .get(`http://localhost:5000/api/vitals/weekly/${userId}`)
+      .get("http://localhost:5000/api/vitals/weekly", {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      })
       .then((res) => {
         console.log("Weekly Data:", res.data);
 

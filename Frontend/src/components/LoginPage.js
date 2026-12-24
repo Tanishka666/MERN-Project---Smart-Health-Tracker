@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import "./Login.css";
 
@@ -95,12 +96,21 @@ function LoginPage({ setLoggedIn }) {
           setConfirmPassword("");
           setAgreePrivacy(false);
         } else {
+          if (!data.token) {
+            setError("Login successful, but authentication token was not received.");
+            setLoading(false);
+            return;
+          }
+
           const sessionId = Date.now().toString();
 
           localStorage.setItem("loggedIn", "true");
           localStorage.setItem("userId", data.userId);
           localStorage.setItem("username", data.username);
           localStorage.setItem("sessionId", sessionId);
+
+          // Store JWT token after successful login
+          localStorage.setItem("token", data.token);
 
           console.log("LOGIN SUCCESS:", data);
 

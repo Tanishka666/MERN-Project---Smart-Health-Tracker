@@ -1,4 +1,4 @@
-
+import jwt from "jsonwebtoken";
 import express from "express";
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
@@ -69,11 +69,18 @@ router.post("/login", async (req, res) => {
       });
     }
 
-    res.json({
-      success: true,
-      userId: user._id,
-      username: user.username
-    });
+    const token = jwt.sign(
+  { userId: user._id.toString() },
+  process.env.JWT_SECRET,
+  { expiresIn: process.env.JWT_EXPIRES_IN || "1d" }
+);
+
+res.json({
+  success: true,
+  token,
+  userId: user._id,
+  username: user.username
+});
 
   } catch (err) {
     console.error(err);

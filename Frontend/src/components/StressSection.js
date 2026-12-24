@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 
@@ -69,6 +70,13 @@ function StressSection({ setRefreshWeekly, setActivePage }) {
     }
 
     try {
+      const token = localStorage.getItem("token");
+
+      if (!token) {
+        alert("Please log in again");
+        return;
+      }
+
       const newEntry = {
         day: new Date().toLocaleDateString("en-US", { weekday: "short" }),
         mood,
@@ -77,26 +85,34 @@ function StressSection({ setRefreshWeekly, setActivePage }) {
         physicalActivity: Number(activity),
         caffeine,
       };
-      
-  await axios.post("http://localhost:5000/api/vitals/save-stress", {
-  userId,
-  entryIndex: Date.now(), // ✅ ADD THIS
-  stressMood: mood,
-  energyLevel: newEntry.energyLevel,
-  workload,
-  physicalActivity: newEntry.physicalActivity,
-  caffeine
-});
+
+      await axios.post(
+        "http://localhost:5000/api/vitals/save-stress",
+        {
+          userId,
+          entryIndex: Date.now(),
+          stressMood: mood,
+          energyLevel: newEntry.energyLevel,
+          workload,
+          physicalActivity: newEntry.physicalActivity,
+          caffeine
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
+      );
 
       const existing =
-  JSON.parse(localStorage.getItem(`stressData_${userId}`)) || [];
+        JSON.parse(localStorage.getItem(`stressData_${userId}`)) || [];
 
-existing.push(newEntry);
+      existing.push(newEntry);
 
-localStorage.setItem(
-  `stressData_${userId}`,
-  JSON.stringify(existing)
-);
+      localStorage.setItem(
+        `stressData_${userId}`,
+        JSON.stringify(existing)
+      );
 
       if (setRefreshWeekly) {
         setRefreshWeekly((prev) => prev + 1);

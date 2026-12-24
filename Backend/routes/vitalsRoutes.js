@@ -1,5 +1,6 @@
 import express from "express";
 import DailyVitals from "../models/DailyVitals.js";
+import authMiddleware from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
@@ -28,13 +29,10 @@ const deleteOldData = async (userId) => {
 /* =====================================================
    SAVE CHART SECTION (UNCHANGED + CLEANUP ADDED)
 ===================================================== */
-router.post("/save", async (req, res) => {
+router.post("/save", authMiddleware, async (req, res) => {
   try {
-    const { userId, heartRate, oxygen, temperature, respRate } = req.body;
-
-    if (!userId) {
-      return res.status(400).json({ error: "userId missing" });
-    }
+    const { heartRate, oxygen, temperature, respRate } = req.body;
+    const userId = req.userId;
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -77,16 +75,17 @@ router.post("/save", async (req, res) => {
 /* =====================================================
    SAVE SLEEP (NEW FIXED)
 ===================================================== */
-router.post("/save-sleep", async (req, res) => {
+router.post("/save-sleep", authMiddleware, async (req, res) => {
   try {
     const {
-  userId,
   sleep,
   dreamQuality,
   freshness,
   lateMeal,
   screenFree
 } = req.body;
+
+const userId = req.userId;
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -127,16 +126,18 @@ console.log("SLEEP DATA:", updatedData);
 /* =====================================================
    SAVE STEPS (NEW FIXED)
 ===================================================== */
-router.post("/save-steps", async (req, res) => {
+router.post("/save-steps", authMiddleware, async (req, res) => {
   try {
+    
     const {
-  userId,
   stepCount,
   calories,
   mood,
   terrain,
   footwear
 } = req.body;
+
+const userId = req.userId;
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
@@ -175,16 +176,17 @@ console.log("STEPS DATA:", updatedData);
 /* =====================================================
    SAVE STRESS (NEW FIXED)
 ===================================================== */
-router.post("/save-stress", async (req, res) => {
+router.post("/save-stress", authMiddleware, async (req, res) => {
   try {
     const {
-      userId,
-      stressMood,
-      energyLevel,
-      workload,
-      physicalActivity,
-      caffeine
-    } = req.body;
+  stressMood,
+  energyLevel,
+  workload,
+  physicalActivity,
+  caffeine
+} = req.body;
+
+const userId = req.userId;
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -229,9 +231,9 @@ router.post("/save-stress", async (req, res) => {
 /* =====================================================
    WEEKLY SUMMARY (UNCHANGED)
 ===================================================== */
-router.get("/weekly/:userId", async (req, res) => {
+router.get("/weekly", authMiddleware, async (req, res) => {
   try {
-    const { userId } = req.params;
+    const userId = req.userId;
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -293,9 +295,10 @@ stress: data?.stress ??
 /* =====================================================
    SESSION FETCH (UNCHANGED)
 ===================================================== */
-router.get("/session/:userId/:sessionId", async (req, res) => {
+router.get("/session/:sessionId", authMiddleware, async (req, res) => {
   try {
-    const { userId, sessionId } = req.params;
+    const { sessionId } = req.params;
+    const userId = req.userId;
 
     const data = await DailyVitals.find({ userId, sessionId })
       .sort({ date: -1 });
@@ -310,9 +313,9 @@ router.get("/session/:userId/:sessionId", async (req, res) => {
 /* =====================================================
    FETCH ALL DATA FOR USER (NEW)
 ===================================================== */
-router.get("/:userId", async (req, res) => {
+router.get("/", authMiddleware, async (req, res) => {
   try {
-    const { userId } = req.params;
+   const userId = req.userId;
 
     const data = await DailyVitals.find({ userId })
       .sort({ date: -1 });

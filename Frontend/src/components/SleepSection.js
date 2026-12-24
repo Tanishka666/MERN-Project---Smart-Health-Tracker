@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 
@@ -57,6 +58,13 @@ function SleepSection({ setRefreshWeekly, setActivePage }){
     }
 
     try {
+      const token = localStorage.getItem("token");
+
+      if (!token) {
+        alert("Please log in again");
+        return;
+      }
+
       const newEntry = {
         day: new Date().toLocaleDateString("en-US", { weekday: "short" }),
         sleepHours: Number(sleepHours),
@@ -66,24 +74,32 @@ function SleepSection({ setRefreshWeekly, setActivePage }){
         screenFree: Number(screenFree),
       };
 
-      await axios.post("http://localhost:5000/api/vitals/save-sleep", {
-        userId,
-        sleep: newEntry.sleepHours,
-        dreamQuality,
-        freshness: newEntry.freshness,
-        lateMeal,
-        screenFree: newEntry.screenFree,
-      });
+      await axios.post(
+        "http://localhost:5000/api/vitals/save-sleep",
+        {
+          userId,
+          sleep: newEntry.sleepHours,
+          dreamQuality,
+          freshness: newEntry.freshness,
+          lateMeal,
+          screenFree: newEntry.screenFree,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
+      );
 
-     const existing =
-  JSON.parse(localStorage.getItem(`sleepData_${userId}`)) || [];
+      const existing =
+        JSON.parse(localStorage.getItem(`sleepData_${userId}`)) || [];
 
-existing.push(newEntry);
+      existing.push(newEntry);
 
-localStorage.setItem(
-  `sleepData_${userId}`,
-  JSON.stringify(existing)
-);
+      localStorage.setItem(
+        `sleepData_${userId}`,
+        JSON.stringify(existing)
+      );
 
       if (setRefreshWeekly) {
         setRefreshWeekly((prev) => prev + 1);

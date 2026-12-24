@@ -32,7 +32,7 @@ function Dashboard({ setLoggedIn }) {
   localStorage.removeItem("username");
   localStorage.removeItem("sessionId");
   localStorage.removeItem("sessionStart");
-
+  localStorage.removeItem("token");
   setLoggedIn(false);
   window.location.href = "/login";
 };

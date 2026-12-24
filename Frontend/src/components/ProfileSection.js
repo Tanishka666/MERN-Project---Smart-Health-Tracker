@@ -1,7 +1,8 @@
+
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 
-function ProfileSection({ setActivePage }){
+function ProfileSection({ setActivePage }) {
   const [profile, setProfile] = useState({
     name: "",
     age: "",
@@ -14,14 +15,21 @@ function ProfileSection({ setActivePage }){
 
   const userId = localStorage.getItem("userId");
 
-  /* ================= LOAD PROFILE (IMPORTANT) ================= */
+  /* ================= LOAD PROFILE ================= */
   useEffect(() => {
     const fetchProfile = async () => {
       try {
-        if (!userId) return;
+        const token = localStorage.getItem("token");
+
+        if (!userId || !token) return;
 
         const res = await axios.get(
-          `http://localhost:5000/api/user/${userId}`
+          "http://localhost:5000/api/user/",
+          {
+            headers: {
+              Authorization: `Bearer ${token}`
+            }
+          }
         );
 
         if (res.data) {
@@ -30,7 +38,7 @@ function ProfileSection({ setActivePage }){
           setIsEditing(false);
         }
       } catch (err) {
-        console.log("No existing profile");
+        console.log("Error loading profile:", err);
       }
     };
 
@@ -40,15 +48,22 @@ function ProfileSection({ setActivePage }){
   /* ================= SAVE / UPDATE PROFILE ================= */
   const handleSave = async () => {
     try {
-      if (!userId) {
-        alert("User not logged in");
+      const token = localStorage.getItem("token");
+
+      if (!userId || !token) {
+        alert("User not logged in. Please login again.");
         return;
       }
 
-      const res = await axios.post("http://localhost:5000/api/user", {
-        ...profile,
-        userId   // 🔥 IMPORTANT FIX
-      });
+      const res = await axios.post(
+        "http://localhost:5000/api/user",
+        profile,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
+      );
 
       setSavedProfile(res.data.user);
       setIsEditing(false);

@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
@@ -100,24 +101,33 @@ function DownloadReport() {
 
     try {
       const userId = localStorage.getItem("userId");
-      const profileRes = await axios.get(
-  `http://localhost:5000/api/user/${userId}`
-);
+      const token = localStorage.getItem("token");
 
-const profile = profileRes.data;
-console.log("PROFILE:", profile);
-      const sessionId = localStorage.getItem("sessionId");
-      const username = localStorage.getItem("username");
-
-      if (!userId) {
+      if (!userId || !token) {
         alert("Please login again");
         setLoading(false);
         return;
       }
 
+      const authConfig = {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      };
+
+     const profileRes = await axios.get(
+  "http://localhost:5000/api/user/",
+  authConfig
+);
+
+      const profile = profileRes.data;
+      console.log("PROFILE:", profile);
+
       const res = await axios.get(
-         `http://localhost:5000/api/vitals/${userId}`
+        "http://localhost:5000/api/vitals/",
+        authConfig
       );
+
       console.log("DATA:", res.data);
 
       const vitals = res.data || [];
@@ -126,29 +136,29 @@ console.log("PROFILE:", profile);
       let y = 20;
 
       /* ===== HEADER ===== */
-      /* ===== HEADER ===== */
-doc.setFont("helvetica", "bold");
-doc.setFontSize(18);
-doc.text("Smart Health Tracker – Full Report", 14, y);
-y += 10;
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(18);
+      doc.text("Smart Health Tracker – Full Report", 14, y);
+      y += 10;
 
-/* ===== PROFILE ===== */
-doc.setFontSize(14);
-doc.text("User Profile", 14, y);
-y += 8;
+      /* ===== PROFILE ===== */
+      doc.setFontSize(14);
+      doc.text("User Profile", 14, y);
+      y += 8;
 
-doc.setFont("helvetica", "normal");
-doc.setFontSize(11);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(11);
 
-doc.text(`Name: ${profile?.name || "N/A"}`, 14, y); y += 6;
-doc.text(`Age: ${profile?.age || "N/A"}`, 14, y); y += 6;
-doc.text(`Height: ${profile?.height || "N/A"} cm`, 14, y); y += 6;
-doc.text(`Weight: ${profile?.weight || "N/A"} kg`, 14, y); y += 6;
-doc.text(`BMI: ${profile?.bmi || "N/A"}`, 14, y); y += 6;
-doc.text(`Category: ${profile?.healthCategory || "N/A"}`, 14, y); y += 6;
-doc.text(`Generated On: ${new Date().toLocaleString()}`, 14, y);
+      doc.text(`Name: ${profile?.name || "N/A"}`, 14, y); y += 6;
+      doc.text(`Age: ${profile?.age || "N/A"}`, 14, y); y += 6;
+      doc.text(`Height: ${profile?.height || "N/A"} cm`, 14, y); y += 6;
+      doc.text(`Weight: ${profile?.weight || "N/A"} kg`, 14, y); y += 6;
+      doc.text(`BMI: ${profile?.bmi || "N/A"}`, 14, y); y += 6;
+      doc.text(`Category: ${profile?.healthCategory || "N/A"}`, 14, y); y += 6;
+      doc.text(`Generated On: ${new Date().toLocaleString()}`, 14, y);
 
-y += 12;
+      y += 12;
+
       /* ===== EMPTY CHECK ===== */
       if (vitals.length === 0) {
         doc.setFontSize(14);
@@ -179,10 +189,10 @@ y += 12;
 
       /* ================= VITALS ================= */
       const vitalsData = getLatestPerDay(
-      vitals.filter((v) =>
-      hasAnyValue([v.heartRate, v.oxygen, v.temperature, v.respiratory])
-  )
-);
+        vitals.filter((v) =>
+          hasAnyValue([v.heartRate, v.oxygen, v.temperature, v.respiratory])
+        )
+      );
 
       if (vitalsData.length) {
         doc.setFont("helvetica", "bold");
@@ -207,10 +217,10 @@ y += 12;
 
       /* ================= SLEEP ================= */
       const sleepData = getLatestPerDay(
-      vitals.filter((v) =>
-      hasAnyValue([v.sleep, v.dreamQuality, v.freshness])
-  )
-);
+        vitals.filter((v) =>
+          hasAnyValue([v.sleep, v.dreamQuality, v.freshness])
+        )
+      );
 
       if (sleepData.length) {
         doc.setFont("helvetica", "bold");
@@ -234,15 +244,15 @@ y += 12;
 
       /* ================= STEPS ================= */
       const stepsData = getLatestPerDay(
-  vitals.filter((v) =>
-    hasAnyValue([
-      v.steps,
-      v.calories,
-      v.terrain,
-      v.footwear
-    ])
-  )
-);
+        vitals.filter((v) =>
+          hasAnyValue([
+            v.steps,
+            v.calories,
+            v.terrain,
+            v.footwear,
+          ])
+        )
+      );
 
       if (stepsData.length) {
         doc.setFont("helvetica", "bold");
@@ -253,13 +263,13 @@ y += 12;
         autoTable(doc, {
           startY: y,
           head: [["Date", "Steps", "Calories", "Terrain", "Footwear"]],
-         body: stepsData.map((v) => [
-         formatDateWithDay(v.date),
-          v.steps ?? "-",
-          v.calories ?? "-",
-          v.terrain ?? "-",
-          v.footwear ?? "-",
-         ]),
+          body: stepsData.map((v) => [
+            formatDateWithDay(v.date),
+            v.steps ?? "-",
+            v.calories ?? "-",
+            v.terrain ?? "-",
+            v.footwear ?? "-",
+          ]),
         });
 
         y = doc.lastAutoTable.finalY + 10;
@@ -267,15 +277,15 @@ y += 12;
 
       /* ================= STRESS ================= */
       const stressData = getLatestPerDay(
-  vitals.filter((v) =>
-    hasAnyValue([
-      v.stress,
-      v.stressMood,
-      v.workload,
-      v.caffeine
-    ])
-  )
-);
+        vitals.filter((v) =>
+          hasAnyValue([
+            v.stress,
+            v.stressMood,
+            v.workload,
+            v.caffeine,
+          ])
+        )
+      );
 
       if (stressData.length) {
         doc.setFont("helvetica", "bold");
@@ -287,11 +297,11 @@ y += 12;
           startY: y,
           head: [["Date", "Stress", "Mood", "Workload", "Caffeine"]],
           body: stressData.map((v) => [
-          formatDateWithDay(v.date),
-          v.stress ?? "-",
-          v.stressMood ?? "-",
-          v.workload ?? "-",
-          v.caffeine ?? "-",
+            formatDateWithDay(v.date),
+            v.stress ?? "-",
+            v.stressMood ?? "-",
+            v.workload ?? "-",
+            v.caffeine ?? "-",
           ]),
         });
 
@@ -300,8 +310,8 @@ y += 12;
 
       /* ===== SMART SUGGESTIONS ===== */
       if (y > 250) {
-         doc.addPage();
-          y = 20;
+        doc.addPage();
+        y = 20;
       }
 
       doc.setFont("helvetica", "bold");
@@ -313,33 +323,34 @@ y += 12;
       doc.setFontSize(11);
 
       if (analysis.suggestions.length === 0) {
-  const lines = doc.splitTextToSize(
-    "Great job! Your health is well balanced.",
-    180
-  );
+        const lines = doc.splitTextToSize(
+          "Great job! Your health is well balanced.",
+          180
+        );
 
-  doc.text(lines, 14, y);
-  y += lines.length * 6;
-} else {
-  analysis.suggestions.forEach((s, i) => {
-    const lines = doc.splitTextToSize(
-      `${i + 1}. ${s}`,
-      180
-    );
+        doc.text(lines, 14, y);
+        y += lines.length * 6;
+      } else {
+        analysis.suggestions.forEach((s, i) => {
+          const lines = doc.splitTextToSize(
+            `${i + 1}. ${s}`,
+            180
+          );
 
-    doc.text(lines, 14, y);
-    y += lines.length * 6 + 2;
-  });
-}
+          doc.text(lines, 14, y);
+          y += lines.length * 6 + 2;
+        });
+      }
+
       /* ===== INSIGHT ===== */
       y += 6;
       doc.setFont("helvetica", "italic");
       const insightLines = doc.splitTextToSize(
-  "Insight: Your health score is mainly influenced by sleep and stress patterns.",
-  180
-);
+        "Insight: Your health score is mainly influenced by sleep and stress patterns.",
+        180
+      );
 
-doc.text(insightLines, 14, y);
+      doc.text(insightLines, 14, y);
 
       /* ===== SAVE ===== */
       doc.save("Health_Report.pdf");
@@ -353,34 +364,34 @@ doc.text(insightLines, 14, y);
   };
 
   return (
-  <div
-    style={{
-      textAlign: "center",
-      maxWidth: "700px",
-      margin: "40px auto",
-      padding: "20px"
-    }}
-  >
-    <h1>📄 Health Report Generator</h1>
-
-    <p
+    <div
       style={{
-        color: "#666",
-        lineHeight: "1.7",
-        marginBottom: "25px"
+        textAlign: "center",
+        maxWidth: "700px",
+        margin: "40px auto",
+        padding: "20px",
       }}
     >
-      Generate a comprehensive health report containing your vital signs,
-      sleep analysis, activity tracking, stress assessment, health score,
-      risk evaluation, and personalized recommendations based on your
-      recorded health data.
-    </p>
+      <h1>📄 Health Report Generator</h1>
 
-    <button onClick={generatePDF} disabled={loading}>
-      {loading ? "Generating..." : "Download Report"}
-    </button>
-  </div>
-);
+      <p
+        style={{
+          color: "#666",
+          lineHeight: "1.7",
+          marginBottom: "25px",
+        }}
+      >
+        Generate a comprehensive health report containing your vital signs,
+        sleep analysis, activity tracking, stress assessment, health score,
+        risk evaluation, and personalized recommendations based on your
+        recorded health data.
+      </p>
+
+      <button onClick={generatePDF} disabled={loading}>
+        {loading ? "Generating..." : "Download Report"}
+      </button>
+    </div>
+  );
 }
 
 export default DownloadReport;

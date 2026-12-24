@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 
@@ -7,8 +8,9 @@ import Dashboard from "./components/Dashboard";
 
 function App() {
   const [loggedIn, setLoggedIn] = useState(
-  localStorage.getItem("loggedIn") === "true"
-);
+    localStorage.getItem("loggedIn") === "true" &&
+    !!localStorage.getItem("token")
+  );
 
   return (
     <Router>
@@ -20,9 +22,7 @@ function App() {
         <Route
           path="/login"
           element={
-            loggedIn
-              ? <Navigate to="/dashboard" replace />
-              : <LoginPage setLoggedIn={setLoggedIn} />
+            <LoginPage setLoggedIn={setLoggedIn} />
           }
         />
 
